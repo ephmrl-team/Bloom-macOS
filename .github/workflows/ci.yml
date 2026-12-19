@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-checks:
+    name: Lint and static security checks
+    runs-on: macos-26
+    steps:
+      - name: Checkout Bloom-macOS
+        uses: actions/checkout@v4
+        with:
+          path: Bloom-macOS
+
+      - name: AGENTS.md length
+        working-directory: Bloom-macOS
+        run: test "$(wc -l < AGENTS.md)" -le 75
+
+      - name: File size limits
+        working-directory: Bloom-macOS
+        run: ./Scripts/check-file-size.sh
+
+      - name: Security audit
+        working-directory: Bloom-macOS
+        run: ./Scripts/security-audit.sh
+
+      - name: SwiftFormat
+        working-directory: Bloom-macOS
+        run: |
+          brew install swiftformat
+          swiftformat --lint Bloom
+
+      - name: SwiftLint
+        working-directory: Bloom-macOS
+        run: |
+          brew install swiftlint
+          swiftlint lint --strict
+
+  build-and-test:
+    name: Build and unit tests
+    runs-on: macos-26
+    needs: static-checks
+    steps:
+      - name: Checkout Bloom-macOS
+        uses: actions/checkout@v4
+        with:
+          path: Bloom-macOS
+
+      # Sibling checkout so ../bloom-core resolves inside $GITHUB_WORKSPACE.
+      - name: Checkout bloom-core
+        uses: actions/checkout@v4
+        with:
+          repository: ephmrl-team/bloom-core
+          path: bloom-core
+
+      - name: Build (macOS, universal)
+        working-directory: Bloom-macOS
+        run: |
+          xcodebuild -project Bloom.xcodeproj -scheme Bloom \
+            -destination 'generic/platform=macOS' -configuration Debug \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build
+
+      - name: Strict concurrency
+        working-directory: Bloom-macOS
+        run: |
+          xcodebuild -project Bloom.xcodeproj -scheme Bloom \
+            -destination 'generic/platform=macOS' SWIFT_STRICT_CONCURRENCY=complete \
+            CODE_SIGNING_ALLOWED=NO build
+
+      - name: Unit tests (macOS)
+        working-directory: Bloom-macOS
+        run: |
+          xcodebuild -project Bloom.xcodeproj -scheme Bloom \
+            -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO test
