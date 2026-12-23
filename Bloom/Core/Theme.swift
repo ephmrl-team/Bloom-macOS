@@ -6,6 +6,8 @@
 import SwiftUI
 
 enum Theme {
+    static let buttonSize: CGFloat = 44
+
     enum spacing {
         static let xxs: CGFloat = 2
         static let micro: CGFloat = 6
@@ -65,6 +67,12 @@ enum Theme {
     }
 
     enum colors {
+        static let linkPreviewBackground = foregroundTransparent
+
+        static func shiftedPreviewBackground(from _: Color, accent: AppAccent) -> Color {
+            accent.contentColor.opacity(0.15)
+        }
+
         static let background = Color.dynamic(lightHex: "ffffff", darkHex: "000000")
         /// The incoming bubble fill (`secondarySystemBackground`): #F2F2F7 light, #1C1C1E dark.
         static let secondaryBackground = Color.dynamic(lightHex: "f2f2f7", darkHex: "1c1c1e")
@@ -79,6 +87,8 @@ enum Theme {
         static let pressable = Color.dynamic(lightHex: "d7d6dc", darkHex: "333333")
         static let sectionForeground = Color.dynamic(lightHex: "ffffff", darkHex: "1b1b1d")
         static let foreground = Color.dynamic(lightHex: "f1f1f4", darkHex: "1b1b1d")
+        static let settingsBackground = Color.dynamic(lightHex: "f1f1f4", darkHex: "000000")
+        static let settingsCard = Color.dynamic(lightHex: "ffffff", darkHex: "1c1c1e")
         static let foregroundTransparent = Color.dynamic(lightHex: "0000001c", darkHex: "ffffff1c")
         static let indicator = Color.dynamic(lightHex: "0000001a", darkHex: "ffffff26")
         static let border = Color.dynamic(lightHex: "0000000d", darkHex: "ffffff17")
