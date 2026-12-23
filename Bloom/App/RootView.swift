@@ -2,74 +2,82 @@
 //  RootView.swift
 //  Bloom
 //
+//  Created by Аскольд on 14.08.2026.
+//
 
 import BloomCore
 import SwiftUI
 
-/// Minimal two-column shell: chat list sidebar and a chat detail placeholder.
 struct RootView: View {
+    @Environment(AppState.self) private var appState
     @Environment(BloomManager.self) private var bloomManager
-    @State private var selectedChatID: Int?
+    @Environment(NetworkMonitor.self) private var networkMonitor
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+
+    @AppStorage(AppearanceMode.storageKey) private var appearanceModeRaw = AppearanceMode.system.rawValue
+    @AppStorage(AppAccent.storageKey) private var accentRaw = AppAccent.blue.rawValue
+
+    private var accent: AppAccent {
+        AppAccent(rawValue: accentRaw) ?? .blue
+    }
+
+    private var rootTransition: AnyTransition {
+        reduceMotion ? .opacity : .opacity.combined(with: .blur(radius: 10))
+    }
 
     var body: some View {
-        NavigationSplitView {
-            sidebar
-        } detail: {
-            detail
-        }
-        .frame(minWidth: 720, minHeight: 480)
-    }
-
-    private var sidebar: some View {
-        List(selection: $selectedChatID) {
-            if bloomManager.conversations.isEmpty {
-                Text("No chats here yet.")
-                    .foregroundStyle(Theme.colors.secondaryText)
-            } else {
-                ForEach(bloomManager.conversations) { chat in
-                    Text(title(for: chat))
-                        .tag(chat.id)
+        ZStack {
+            switch bloomManager.startup {
+            case .starting:
+                ProgressView()
+            case .failed:
+                StartupFailureView(detail: bloomManager.startupError) {
+                    Task { await bloomManager.start() }
                 }
+            case .ready:
+                root
             }
         }
-        .navigationTitle("Chats")
+        .accentColor(accent.color)
+        .tint(accent.color)
+        .onAppear {
+            #if DEBUG
+                let arguments = ProcessInfo.processInfo.arguments
+                if AppMode.current == .mock, arguments.contains(where: { $0.hasPrefix("-OpenMock") }) {
+                    if bloomManager.currentUser == nil {
+                        bloomManager.setupSession(user: MockData.me)
+                    }
+                    appState.authenticate()
+                }
+            #endif
+        }
+        .preferredColorScheme(AppearanceMode(rawValue: appearanceModeRaw)?.colorScheme)
+        .onChange(of: bloomManager.hasRestoredSession, initial: true) { _, restored in
+            if restored {
+                appState.authenticate()
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background {
+                bloomManager.freeMemory()
+            }
+        }
+        .onChange(of: networkMonitor.networkChangeCount) { _, _ in
+            guard networkMonitor.isOnline else { return }
+            bloomManager.reconnectConnection()
+        }
     }
 
     @ViewBuilder
-    private var detail: some View {
-        switch bloomManager.startup {
-        case .starting:
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .failed:
-            Text(bloomManager.startupError ?? "")
-                .foregroundStyle(Theme.colors.secondaryText)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .ready:
-            readyDetail
-        }
-    }
+    private var root: some View {
+        switch appState.root {
+        case .auth:
+            AuthFlow()
+                .transition(rootTransition)
 
-    @ViewBuilder
-    private var readyDetail: some View {
-        if let selectedChatID,
-           let chat = bloomManager.conversations.first(where: { $0.id == selectedChatID })
-        {
-            VStack(spacing: Theme.spacing.sm) {
-                Text(title(for: chat))
-                    .font(.title2.weight(.semibold))
-                Text("This chat has no messages yet.")
-                    .foregroundStyle(Theme.colors.secondaryText)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else {
-            Text("Chat")
-                .foregroundStyle(Theme.colors.secondaryText)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .main:
+            MacContentView().transition(rootTransition)
         }
-    }
-
-    private func title(for chat: ChatResponse) -> String {
-        chat.title ?? chat.recipient?.displayName ?? chat.recipient?.username ?? String(localized: "Chat")
     }
 }
