@@ -29,8 +29,8 @@ open -n "$APP" --args -AppMode=mock
 ```
 
 `-AppMode=mock` is resolved by `AppMode` in `BloomCore` and builds `BloomManager(backend: MockAPI())`.
-Without the flag a Debug build talks to the real backend. The skeleton window shows the chat list sidebar
-and the chat detail placeholder.
+Without the flag a Debug build talks to the real backend. The welcome screen appears by default. Add `-OpenMockChat`
+to enter a sample conversation directly.
 
 ## Screenshot check
 
@@ -38,10 +38,10 @@ and the chat detail placeholder.
 ./Scripts/visual_check.sh
 ```
 
-The script builds the app, launches it with `-AppMode=mock`, finds the Bloom window id via
+The script builds the app, launches it with `-AppMode=mock -OpenMockChat`, finds the Bloom window id via
 `CGWindowListCopyWindowInfo`, captures it with `screencapture -l <windowID> build/screen.png`, then quits the
 app. Inspect `build/screen.png` with native vision and fix clear defects; at most two iterations per change.
 
 If the capture fails (no window server, permission denied), report that and list exactly what to check
-manually on the Mac: window opens, sidebar shows chats or the empty state, detail placeholder is visible,
+manually on the Mac: window opens, sidebar shows chats or the empty state, selected conversation is visible,
 titles use `Theme`, and the app quits cleanly.

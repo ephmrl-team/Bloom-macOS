@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 export PATH="/usr/local/bin:/opt/homebrew/bin:$PATH"
 
 mkdir -p build
-derived="build/visual-derived"
+derived="build/verify-derived-debug"
 log="build/visual-build.log"
 
 echo "== Build (Debug) =="
@@ -27,7 +27,7 @@ if [ ! -x "$binary" ]; then
 fi
 
 echo "== Launch (mock) =="
-"$binary" -AppMode=mock > build/visual-app.log 2>&1 &
+"$binary" -AppMode=mock -OpenMockChat > build/visual-app.log 2>&1 &
 app_pid=$!
 cleanup() {
     kill "$app_pid" 2>/dev/null || true
@@ -39,10 +39,10 @@ cat > build/window_id.swift <<'SWIFT'
 import CoreGraphics
 import Foundation
 
-let owner = CommandLine.arguments.dropFirst().first ?? "Bloom"
+let pid = CommandLine.arguments.dropFirst().first.flatMap(Int.init)
 let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
 let windows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] ?? []
-for window in windows where (window[kCGWindowOwnerName as String] as? String) == owner {
+for window in windows where (window[kCGWindowOwnerPID as String] as? Int) == pid {
     if let layer = window[kCGWindowLayer as String] as? Int, layer == 0,
        let number = window[kCGWindowNumber as String] as? Int,
        let bounds = window[kCGWindowBounds as String] as? [String: Any],
@@ -57,7 +57,7 @@ SWIFT
 
 window_id=""
 for _ in $(seq 1 40); do
-    window_id=$(swift build/window_id.swift Bloom 2>/dev/null || true)
+    window_id=$(swift build/window_id.swift "$app_pid" 2>/dev/null || true)
     [ -n "$window_id" ] && break
     sleep 0.25
 done
