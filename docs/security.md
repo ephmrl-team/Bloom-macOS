@@ -18,6 +18,14 @@ Read this before touching the mnemonic, Keychain, logging, storage or anything t
   leaves the next launch unable to open it. Logout clears SDK credentials through
   `BloomRootAPI.clearCredentials()` but deliberately keeps the iCloud recovery key.
 
+## Local sign-in
+
+The live Mac client stores the last successful login's raw recovery key with the shared device-only
+Keychain helper under service `pw.bloomapp.auth`, account `mac_recovery_key`. The item is separate from the
+database encryption key. Quick sign-in and phrase display request device authentication before reading it.
+Only a missing local entry permits iCloud fallback. Logging out keeps this item. Deleting the account
+removes it. Mock mode never touches it.
+
 ## macOS protections
 
 - App Sandbox stays on (`com.apple.security.app-sandbox`) with the app's `keychain-access-groups` entitlement;
@@ -28,6 +36,7 @@ Read this before touching the mnemonic, Keychain, logging, storage or anything t
   substitute for `SecAccessControl` if an app-wide lock is added later.
 - Secret screens must cover their content when the window is inactive or being captured; keep sensitive text
   out of window titles and notifications.
+- Only user-selected files may be read or written outside the sandbox for avatars and chat exports.
 - Files with user data use appropriate file protection; temporary exports are deleted after use or cancel.
 
 ## Logging
