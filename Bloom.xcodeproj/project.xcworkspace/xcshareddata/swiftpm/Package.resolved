@@ -1,5 +1,5 @@
 {
-  "originHash" : "b0ffcd45a0081e47e143af32de287636a6ef54051eaba29117ad2cb8908003b4",
+  "originHash" : "d3a8504f8516fd18e7ceebd104c24c131b4da2bd15f79c5e35bcd64d62b1cdd5",
   "pins" : [
     {
       "identity" : "bip39.swift",
@@ -8,6 +8,33 @@
       "state" : {
         "revision" : "bb2b82539d685e1457493b695cdc8e4dcff97c92",
         "version" : "0.2.0"
+      }
+    },
+    {
+      "identity" : "blobs",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ephmrl-team/Blobs.git",
+      "state" : {
+        "revision" : "c10b2db735c582fb114d1f37d70ff1698a034b84",
+        "version" : "0.1.0"
+      }
+    },
+    {
+      "identity" : "libwebp-xcode",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SDWebImage/libwebp-Xcode.git",
+      "state" : {
+        "revision" : "2b5256c29ff4e20f2a0d5ee863b62b1a22144434",
+        "version" : "1.6.0"
+      }
+    },
+    {
+      "identity" : "lottie-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/airbnb/lottie-ios.git",
+      "state" : {
+        "revision" : "f4db77d7feacba0c2360b84a40c38a6ce8ff399d",
+        "version" : "4.6.1"
       }
     },
     {

@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1000001302F1C0000000001 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = A1000002302F1C0000000002 /* Lottie */; };
+		B10B0001302F000000000001 /* Blobs in Frameworks */ = {isa = PBXBuildFile; productRef = B10B0002302F000000000002 /* Blobs */; };
+		C2000001302F000000000001 /* libwebp in Frameworks */ = {isa = PBXBuildFile; productRef = C2000002302F000000000002 /* libwebp */; };
 		C0000001302F000000000001 /* BloomCore in Frameworks */ = {isa = PBXBuildFile; productRef = C0000002302F000000000002 /* BloomCore */; };
 		C0000004302F000000000004 /* BloomCore in Frameworks */ = {isa = PBXBuildFile; productRef = C0000005302F000000000005 /* BloomCore */; };
 /* End PBXBuildFile section */
@@ -45,6 +48,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				C0000001302F000000000001 /* BloomCore in Frameworks */,
+				B10B0001302F000000000001 /* Blobs in Frameworks */,
+				A1000001302F1C0000000001 /* Lottie in Frameworks */,
+				C2000001302F000000000001 /* libwebp in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -98,6 +104,9 @@
 			name = Bloom;
 			packageProductDependencies = (
 				C0000002302F000000000002 /* BloomCore */,
+				B10B0002302F000000000002 /* Blobs */,
+				A1000002302F1C0000000002 /* Lottie */,
+				C2000002302F000000000002 /* libwebp */,
 			);
 			productName = Bloom;
 			productReference = C0000007302F000000000007 /* Bloom.app */;
@@ -158,6 +167,9 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				C0000003302F000000000003 /* XCLocalSwiftPackageReference "../bloom-core" */,
+				B10B0003302F000000000003 /* XCRemoteSwiftPackageReference "Blobs" */,
+				A1000003302F1C0000000003 /* XCRemoteSwiftPackageReference "lottie-ios" */,
+				C2000003302F000000000003 /* XCRemoteSwiftPackageReference "libwebp-Xcode" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C000000F302F00000000000F /* Products */;
@@ -279,6 +291,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Bloom-Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Bloom;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.social-networking";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -315,6 +328,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Bloom-Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Bloom;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.social-networking";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -426,7 +440,49 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		B10B0003302F000000000003 /* XCRemoteSwiftPackageReference "Blobs" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ephmrl-team/Blobs.git";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.1.0;
+			};
+		};
+		A1000003302F1C0000000003 /* XCRemoteSwiftPackageReference "lottie-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/airbnb/lottie-ios.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.5.0;
+			};
+		};
+		C2000003302F000000000003 /* XCRemoteSwiftPackageReference "libwebp-Xcode" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SDWebImage/libwebp-Xcode.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.6.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
+		B10B0002302F000000000002 /* Blobs */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B10B0003302F000000000003 /* XCRemoteSwiftPackageReference "Blobs" */;
+			productName = Blobs;
+		};
+		A1000002302F1C0000000002 /* Lottie */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1000003302F1C0000000003 /* XCRemoteSwiftPackageReference "lottie-ios" */;
+			productName = Lottie;
+		};
+		C2000002302F000000000002 /* libwebp */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C2000003302F000000000003 /* XCRemoteSwiftPackageReference "libwebp-Xcode" */;
+			productName = libwebp;
+		};
 		C0000002302F000000000002 /* BloomCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = C0000003302F000000000003 /* XCLocalSwiftPackageReference "../bloom-core" */;
